@@ -3,6 +3,7 @@ target/
 logs/
 *.duckdb
 .vscode/
+metabase/
 
 # Ignore dbt packages and internal packages
 dbt_packages/

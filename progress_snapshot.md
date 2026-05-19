@@ -1,7 +1,7 @@
 # dbt Learning Roadmap — Progress Snapshot
-> Last updated: May 6, 2026 at 10:52 PM
+> Last updated: May 20, 2026 at 1:48 AM
 
-## Overall: 73/77 tasks (95%)
+## Overall: 76/77 tasks (99%)
 
 ### Setup & Foundation — 14/14 (100%)
 `██████████`
@@ -122,13 +122,13 @@
 - [x] Tests for all critical models
 - [x] Document business logic
 
-### Bonus Challenges — 1/5 (20%)
-`██░░░░░░░░`
+### Bonus Challenges — 4/5 (80%)
+`████████░░`
 
 **Challenges**
 - [x] Rebuild project using Jinja
-- [ ] Create custom materialization
-- [ ] CI/CD with GitHub Actions
-- [ ] Connect dbt to BI tool (Metabase/Superset)
+- [x] Create custom materialization
+- [x] CI/CD with GitHub Actions
+- [x] Connect dbt to BI tool (Metabase/Superset)
 - [ ] Write a blog post about learnings
 
