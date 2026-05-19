@@ -1,0 +1,12 @@
+services:
+  metabase:
+    build:
+      context: .
+      dockerfile: Dockerfile.metabase-duckdb
+    image: metabase_duckdb:latest
+    container_name: metabase-duckdb
+    user: root
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./target:/home/metabase/data
