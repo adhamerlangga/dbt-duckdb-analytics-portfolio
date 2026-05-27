@@ -1,80 +1,95 @@
 # dbt DuckDB Learning Project
 
-A hands-on dbt learning repo built around progressively larger analytics engineering projects. The goal is not just to write SQL models, but to practice dbt project structure, source definitions, tests, documentation, macros, incremental models, snapshots, exposures, and CI/CD-ready conventions.
+A hands-on dbt project built around three real-world analytics domains. The full warehouse workflow runs locally using **dbt-duckdb** — no cloud data warehouse required.
 
-This project uses **dbt-duckdb** so the full warehouse workflow can run locally without a cloud data warehouse.
+The project covers dbt project structure, source definitions, schema tests, custom tests, macros, incremental models, snapshots, exposures, packages, and CI/CD conventions.
 
-## Current Status
+## Architecture
 
-Progress source: `progress_snapshot.md` and `dbt_roadmap.html`.
+![Local Analytics Engineering Stack](docs/architecture.jpg)
 
-Overall progress is **73 of 77 tasks complete, or 95%**.
+The stack has four layers connected by an automation runtime:
 
-| Phase | Status | Progress |
+| # | Layer | Tools |
 | --- | --- | --- |
-| Setup & Foundation | Complete | 14/14 |
-| E-commerce Analytics Pipeline | Complete | 27/27 |
-| Personal Finance Tracker | Complete | 10/10 |
-| Public Data Analysis | Complete | 11/11 |
-| Leveling Up | Complete | 10/10 |
-| Bonus Challenges | In progress | 1/5 |
+| 1 | **Development & Modeling** | Python, dbt Core, dbt-utils |
+| 2 | **Transformation** | dbt Models, dbt Tests, dbt Docs, Macros |
+| 3 | **Storage & Compute** | DuckDB (Raw → Staging → Intermediate → Marts → Snapshots) |
+| 4 | **BI / Analytics** | Metabase — Dashboards & Exploration |
 
-Remaining bonus work:
+**Automation & Runtime** (bottom layer):
+- **GitHub Actions CI** — runs `dbt deps`, builds and tests models, generates docs
+- **Docker Compose** — runs Metabase locally, orchestrates the BI runtime
 
-- Create a custom materialization
-- Finish CI/CD with GitHub Actions
-- Connect dbt to a BI tool such as Metabase or Superset
-- Write a blog post about learnings
+## Quick Start
 
-Note: `progress_snapshot.md` marks "Rebuild project using Jinja" complete. `dbt_roadmap.html` still lists that bonus item as incomplete, so the snapshot is treated as the current source of truth.
+**Prerequisites:** Python 3.8+, pip
 
-## Stack
+1. Install the adapter and packages:
 
-| Tool | Purpose |
-| --- | --- |
-| dbt Core + dbt-duckdb | Transformation framework and DuckDB adapter |
-| DuckDB | Local analytical database |
-| dbt_utils | Community macro package |
-| Python | Runtime environment |
-| GitHub Actions | Planned/active CI workflow area |
+```bash
+pip install dbt-duckdb
+dbt deps
+```
+
+2. Verify the connection:
+
+```bash
+dbt debug
+```
+
+3. Load seed data:
+
+```bash
+dbt seed
+```
+
+4. Run models and tests:
+
+```bash
+dbt run
+dbt test
+```
+
+5. Browse the docs:
+
+```bash
+dbt docs generate
+dbt docs serve
+```
+
+Open `http://localhost:8080` to explore the lineage graph, model descriptions, and test results.
 
 ## Project Layout
 
 ```text
 models/
-  staging/
-    ecommerce/
-    personal_finance/
-    github/
-  intermediate/
-    github/
-  marts/
-    ecommerce/
-    personal_finance/
-    github/
-macros/
-snapshots/
-seeds/
-tests/
+  staging/          ← views; close to source tables, clean names and cast types
+  intermediate/     ← tables; reusable business logic, not exposed to BI tools
+  marts/            ← tables; business-facing facts, dimensions, and summaries
+macros/             ← reusable SQL/Jinja logic
+snapshots/          ← slowly changing dimension tracking
+seeds/              ← raw CSV files loaded into DuckDB
+tests/              ← custom singular test assertions
 ```
 
-The repo follows a common analytics engineering pattern:
+Model dependencies are declared in SQL through `ref()` and `source()`. dbt infers the DAG from those references and determines execution order automatically.
 
-- **Staging** models are close to source tables. They clean names, cast types, and apply light standardization.
-- **Intermediate** models hold reusable business logic that should not be exposed as final reporting tables.
-- **Marts** models are business-facing facts, dimensions, summaries, and dashboard-ready outputs.
-- **Tests** cover primary keys, relationships, accepted values, and custom business assertions.
-- **Macros** hold reusable SQL/Jinja logic.
+Tests and documentation live beside the models in schema YAML files — they are part of the project's quality contract, not optional metadata.
 
-## Projects
+## Datasets & Domains
 
-### 1. E-commerce Analytics Pipeline
+### E-commerce Analytics (Olist)
 
-Dataset: Olist Brazilian E-Commerce public dataset.
+Dataset: [Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) — public dataset of orders, customers, and products.
 
-This is the core star-schema style project. Raw CSV data is loaded through seeds, staged into cleaned source-aligned models, and transformed into marts and analytics models.
+CSV files are already in `seeds/ecommerce_brazillian_olist/`. Load and run:
 
-Key models:
+```bash
+dbt seed --select ecommerce_brazillian_olist
+dbt run --select staging.ecommerce+
+dbt test --select staging.ecommerce+
+```
 
 | Layer | Models |
 | --- | --- |
@@ -82,45 +97,33 @@ Key models:
 | Marts | `dim_customers`, `dim_products`, `fact_orders` |
 | Analytics | `monthly_revenue`, `product_performance`, `customer_lifetime_value`, `cohort_analysis` |
 
-Key dbt concepts practiced:
+Note: customer-level analysis uses `customer_unique_id`, not `customer_id`. Olist's `customer_id` is order-scoped; `customer_unique_id` is the stable identity across orders.
 
-- `source()` for raw data references
-- `ref()` for DAG-aware model dependencies
-- Schema tests for primary keys and relationships
-- Singular test for positive monthly revenue
-- Custom schema naming via `generate_schema_name`
-- `dbt_utils.date_spine` for cohort period scaffolding
+### Personal Finance Tracker
 
-Important modeling decision: customer-level analysis uses `customer_unique_id`, not only `customer_id`, because Olist's `customer_id` is order-scoped while `customer_unique_id` is the stable customer identity.
+Dataset: sample personal finance CSV in `seeds/personal_finance/`.
 
-### 2. Personal Finance Tracker
-
-Dataset: sample personal finance CSV seed.
-
-This project models transaction-level expense data into monthly spending summaries and trend analysis.
-
-Key models:
+```bash
+dbt seed --select personal_finance
+dbt run --select staging.personal_finance+
+dbt test --select staging.personal_finance+
+```
 
 | Layer | Models |
 | --- | --- |
 | Staging | `stg_expenses` |
 | Marts | `fact_monthly_spending`, `categories_spending_trend` |
 
-Key dbt concepts practiced:
+The `classify_spending` macro in `macros/classify_spending.sql` handles category assignment logic. `stg_expenses` uses the `incremental_timestamp_filter` macro for incremental materialization.
 
-- Custom categorization macro: `classify_spending`
-- Incremental filtering macro: `incremental_timestamp_filter`
-- Custom singular tests for expense quality
-- Month-over-month trend logic using SQL window functions
-- Exposures for BI-facing assets
+### GitHub Archive Analysis
 
-### 3. Public Data Analysis: GitHub Archive
+Dataset: GitHub Archive event data. Raw JSON/Parquet files must be placed in `data/github_archive/` before running — they are not included in the repo due to size.
 
-Dataset: GitHub Archive event data loaded into DuckDB.
-
-This project is closer to open-ended analytics work: define questions, model useful entities, and produce dashboard-ready outputs.
-
-Key models:
+```bash
+dbt run --select staging.github+
+dbt test --select staging.github+
+```
 
 | Layer | Models |
 | --- | --- |
@@ -129,27 +132,17 @@ Key models:
 | Marts | `dim_repos`, `dim_actors`, `hourly_push_activity`, `repo_workflow_discipline`, `repo_growth_signals`, `pr_review_patterns`, `github_activity_summary` |
 | Snapshots | `github_repo_activity_state_snapshot` |
 
-Key dbt concepts practiced:
+Analysis thresholds are controlled by variables in `dbt_project.yml`:
 
-- Semi-structured event modeling
-- Variables in `dbt_project.yml`
-- Reusable macros
-- Incremental-style thinking for event data
-- Snapshotting slowly changing repository activity state
-- Custom tests that compare derived metrics back to source event patterns
+```bash
+dbt run --vars '{"github_pr_heavy_ratio_threshold": 2.0}'
+```
 
-### 4. Leveling Up
+Run the snapshot separately:
 
-This phase rounds out core dbt project skills:
-
-- Snapshots for slowly changing dimensions
-- Hooks
-- Exposures
-- Packages and community macros
-- Version control conventions
-- Critical model tests
-- Business logic documentation
-- Orchestration concepts across dbt Cloud and Airflow
+```bash
+dbt snapshot --select github_repo_activity_state_snapshot
+```
 
 ## Useful Commands
 
@@ -184,8 +177,15 @@ Run selected areas:
 ```bash
 dbt run --select staging.*
 dbt run --select marts.*
-dbt run --select +fact_orders
+dbt run --select +fact_orders        # fact_orders and all its upstream models
 dbt test --select stg_expenses
+dbt test --select source:*           # test all source freshness and schema tests
+```
+
+Run snapshots:
+
+```bash
+dbt snapshot
 ```
 
 Generate and serve documentation:
@@ -201,24 +201,26 @@ Compile without executing:
 dbt compile --select <model_name>
 ```
 
-## Configuration Notes
+## Configuration
 
-`dbt_project.yml` configures:
+`dbt_project.yml` sets materializations and schemas:
 
-- Staging models as views in the `staging` schema
-- Intermediate models as tables in the `intermediate` schema
-- Mart models as tables in the `marts` schema
-- E-commerce seeds in `raw_ecommerce`
-- Personal finance seeds in `raw_personal_finance`
-- GitHub analysis thresholds and event type variables
+- Staging models → views in the `staging` schema
+- Intermediate models → tables in the `intermediate` schema
+- Mart models → tables in the `marts` schema
+- E-commerce seeds → `raw_ecommerce` schema
+- Personal finance seeds → `raw_personal_finance` schema
 
-The project also overrides dbt's default schema naming behavior through `macros/generate_schema_name.sql`, keeping schema names clean and predictable.
+The project overrides dbt's default schema naming via `macros/generate_schema_name.sql`. This keeps schema names clean (e.g. `staging` instead of `<your_profile>_staging`) regardless of the target profile.
 
-## Learning Notes
+GitHub analysis variables in `dbt_project.yml`:
 
-For someone coming from SQL and ETL tools, the biggest dbt shift in this repo is that model dependencies are declared in SQL through `ref()` and `source()`, then dbt builds the DAG from those references. In raw SQL or traditional ETL, execution order is often controlled outside the query. In dbt, the dependency graph is inferred from the model code itself.
-
-The other major shift is testing and documentation living beside the models. Schema YAML files are not just metadata; they are part of the project's quality contract.
+```yaml
+vars:
+  github_pr_heavy_ratio_threshold: 1.5
+  github_balanced_ratio_threshold: 3
+  github_growth_event_types: [WatchEvent, ForkEvent]
+```
 
 ## References
 
