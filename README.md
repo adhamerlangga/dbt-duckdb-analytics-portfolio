@@ -4,15 +4,22 @@ A hands-on dbt project built around three real-world analytics domains. The full
 
 The project covers dbt project structure, source definitions, schema tests, custom tests, macros, incremental models, snapshots, exposures, packages, and CI/CD conventions.
 
-## Stack
+## Architecture
 
-| Tool | Purpose |
-| --- | --- |
-| dbt Core + dbt-duckdb | Transformation framework and DuckDB adapter |
-| DuckDB | Local analytical database |
-| dbt_utils | Community macro package |
-| Python | Runtime environment |
-| GitHub Actions | CI workflow |
+![Local Analytics Engineering Stack](docs/architecture.jpg)
+
+The stack has four layers connected by an automation runtime:
+
+| # | Layer | Tools |
+| --- | --- | --- |
+| 1 | **Development & Modeling** | Python, dbt Core, dbt-utils |
+| 2 | **Transformation** | dbt Models, dbt Tests, dbt Docs, Macros |
+| 3 | **Storage & Compute** | DuckDB (Raw → Staging → Intermediate → Marts → Snapshots) |
+| 4 | **BI / Analytics** | Metabase — Dashboards & Exploration |
+
+**Automation & Runtime** (bottom layer):
+- **GitHub Actions CI** — runs `dbt deps`, builds and tests models, generates docs
+- **Docker Compose** — runs Metabase locally, orchestrates the BI runtime
 
 ## Quick Start
 
