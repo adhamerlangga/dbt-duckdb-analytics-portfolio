@@ -1,0 +1,36 @@
+version: 2
+
+snapshots:
+  - name: github_repo_activity_state_snapshot
+    description: "SCD Type 2 history of int_github_repo_activity_state (check strategy on name, URL and event counts)."
+    columns:
+      - name: repo_id
+        description: "Repository identifier (snapshot unique key)."
+      - name: repo_name
+        description: "Repository name at this version."
+      - name: repo_url
+        description: "Repository API URL at this version."
+      - name: first_event_timestamp_utc
+        description: "First observed event for the repository (UTC)."
+      - name: last_event_timestamp_utc
+        description: "Most recent observed event at this version (UTC)."
+      - name: total_event_count
+        description: "All events recorded at this version."
+      - name: push_event_count
+        description: "Count of PushEvent at this version."
+      - name: pull_request_event_count
+        description: "Count of PullRequestEvent at this version."
+      - name: pull_request_review_event_count
+        description: "Count of PullRequestReviewEvent at this version."
+      - name: watch_event_count
+        description: "Count of WatchEvent at this version."
+      - name: fork_event_count
+        description: "Count of ForkEvent at this version."
+      - name: dbt_scd_id
+        description: "Surrogate key for this snapshot row."
+      - name: dbt_updated_at
+        description: "When dbt captured this version."
+      - name: dbt_valid_from
+        description: "Start of this version's validity window."
+      - name: dbt_valid_to
+        description: "End of validity window (null = current version)."
