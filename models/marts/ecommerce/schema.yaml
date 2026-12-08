@@ -126,6 +126,9 @@ models:
       - name: order_estimated_delivery_at
         description: "Estimated delivery timestamp captured at purchase time."
 
+      - name: shipping_limit_date
+        description: "Seller's deadline to hand the item to the logistics partner."
+
       - name: price
         description: "Item price for this order line, excluding freight."
         tests:

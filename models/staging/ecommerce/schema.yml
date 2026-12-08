@@ -100,6 +100,9 @@ models:
         tests:
           - not_null
 
+      - name: shipping_limit_date
+        description: "Seller's deadline to hand the item to the logistics partner."
+
       - name: price
         description: "Item price in BRL"
         tests:
