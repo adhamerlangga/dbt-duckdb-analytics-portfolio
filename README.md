@@ -65,6 +65,6 @@ macros/          schema naming, spending classification, incremental filter, cus
 tests/           singular data assertions
 ```
 
-Write-up: [How I built this on Medium](<MEDIUM_URL>)
+Write-up on Medium: [I thought dbt was just SQL with version control. I was wrong.](https://medium.com/@adhamerlangga/i-thought-dbt-was-just-sql-with-version-control-i-was-wrong-a3c7c5daf698)
 
 Data: [Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) · [GH Archive](https://www.gharchive.org/) (2024-01-01, hours 0–2)
