@@ -26,12 +26,9 @@ jobs:
       - name: Install dbt packages
         run: dbt deps
 
-      # Seeds first: staging models read seeds via source(), so build order needs them loaded
-      - name: Load seeds
-        run: dbt seed
-
-      # Uses the repo's profiles.yml; raw GitHub data is loaded by the on-run-start hook
-      - name: Build, test and snapshot
+      # Uses the repo's profiles.yml. Seeds load first via ref() in the DAG;
+      # raw GitHub data is loaded by the on-run-start hook
+      - name: Seed, build, test and snapshot
         run: dbt build
 
       - name: Generate docs

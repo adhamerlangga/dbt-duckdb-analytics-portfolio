@@ -1,0 +1,19 @@
+version: 2
+
+# Seeds are raw CSVs owned by this project. Staging models read them with ref()
+# so dbt knows to load each seed before the models that depend on it.
+seeds:
+  - name: olist_customers_dataset
+    description: "Olist raw customers: one row per order-scoped customer_id, with location data."
+  - name: olist_orders_dataset
+    description: "Olist raw order headers with status and lifecycle timestamps."
+  - name: olist_order_items_dataset
+    description: "Olist raw order line items with price and freight."
+  - name: olist_products_dataset
+    description: "Olist raw product catalog with dimensions and Portuguese category names."
+  - name: product_category_name_translation
+    description: "Lookup from Portuguese to English product category names."
+  - name: personal_finance_sample
+    description: "Sample personal expense log: date, needs/wants tag, category, merchant and amount."
+  - name: raw_customer
+    description: "Toy customer list used by stg_sample_customers."

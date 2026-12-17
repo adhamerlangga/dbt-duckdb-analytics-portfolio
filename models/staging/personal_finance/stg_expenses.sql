@@ -7,7 +7,7 @@ with source as (
 	    merchant_name,
 	    amount
     from 
-        {{ source('personal_finance_raw', 'personal_finance_sample') }}
+        {{ ref('personal_finance_sample') }}
 )
 
 select
