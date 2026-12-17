@@ -23,3 +23,7 @@ CLAUDE.md
 
 # Private data (only the sample file is committed)
 seeds/personal_finance/personal_finance.csv
+
+# Local learning notes (kept on disk, not in the repo)
+progress_snapshot.md
+dbt_roadmap.html
