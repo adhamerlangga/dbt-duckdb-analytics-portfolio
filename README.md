@@ -41,15 +41,17 @@ Each domain is built in layers (staging → intermediate → marts), and every m
 Run it (Python 3.9+):
 
 ```bash
-pip install -r requirements.txt && dbt deps
-dbt seed
+pip install -r requirements.txt
+dbt deps
 dbt build
 ```
 
-`profiles.yml` lives in the repo and writes to a local `dev.duckdb` file.
-The raw GitHub JSON in `data/github_archive/` is loaded automatically by an `on-run-start` hook.
+`profiles.yml` lives in the repo and writes to a local `dev.duckdb` file. `dbt build` loads the CSV
+seeds itself, and an `on-run-start` hook loads the raw GitHub JSON from `data/github_archive/`.
 
 Browse lineage and docs: `dbt docs generate && dbt docs serve`
+
+E-commerce lineage, from seed to dashboard exposure:
 
 ![Lineage graph](docs/lineage.png)
 
