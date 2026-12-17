@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: stg_sample_customers
+    description: "Toy staging model over the raw_customer seed, used to demo ref() on seeds."
+    columns:
+      - name: customer_id
+        description: "Primary key. Customer identifier."
+      - name: customer_full_name
+        description: "First and last name concatenated."
+      - name: customer_email
+        description: "Customer email address (sample data)."
+      - name: customer_signup_date
+        description: "Date the customer signed up."

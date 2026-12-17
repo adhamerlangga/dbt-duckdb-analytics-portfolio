@@ -1,15 +1,25 @@
-# Ignore build artifacts and logs
+# Build artifacts and logs
 target/
 logs/
 *.duckdb
-.vscode/
-metabase/
+*.duckdb.wal
 
-# Ignore dbt packages and internal packages
+# dbt packages
 dbt_packages/
-.user.yml
-profiles.yml
 dbt_internal_packages/
+.user.yml
 
-# Ignore data files
+# Python / editor
+.venv/
+venv/
+__pycache__/
+.env
+.vscode/
+
+# Local-only
+metabase/
+AGENTS.md
+CLAUDE.md
+
+# Private data (only the sample file is committed)
 seeds/personal_finance/personal_finance.csv

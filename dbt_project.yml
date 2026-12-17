@@ -14,8 +14,11 @@ clean-targets:         # directories to be removed by `dbt clean`
   - "target"
   - "dbt_packages"
 
+# Load raw GitHub Archive JSON into DuckDB before models run (idempotent)
+on-run-start:
+  - "{{ load_github_raw() }}"
 
-# configure all models in the example/ directory as views
+
 models:
   my_first_project:
     staging:

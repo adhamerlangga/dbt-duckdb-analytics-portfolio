@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_github_repo_activity_state
+    description: "One row per repository with lifetime event counts by type. Feeds the repo activity snapshot (SCD2)."
+    columns:
+      - name: repo_id
+        description: "Primary key. Repository identifier."
+        tests:
+          - not_null
+          - unique
+      - name: repo_name
+        description: "Latest observed repository name (owner/repo)."
+      - name: repo_url
+        description: "Latest observed repository API URL."
+      - name: first_event_timestamp_utc
+        description: "First observed event for the repository (UTC)."
+      - name: last_event_timestamp_utc
+        description: "Most recent observed event for the repository (UTC)."
+      - name: total_event_count
+        description: "All events recorded for the repository."
+      - name: push_event_count
+        description: "Count of PushEvent."
+      - name: pull_request_event_count
+        description: "Count of PullRequestEvent."
+      - name: pull_request_review_event_count
+        description: "Count of PullRequestReviewEvent."
+      - name: watch_event_count
+        description: "Count of WatchEvent (stars)."
+      - name: fork_event_count
+        description: "Count of ForkEvent."

@@ -231,3 +231,29 @@ models:
         description: "Total pushed commits rolled up from hourly_push_activity."
       - name: total_pr_review_events
         description: "Total PR review events rolled up from pr_review_patterns."
+      - name: first_event_timestamp_utc
+        description: "First observed event for the repository (UTC)."
+      - name: last_event_timestamp_utc
+        description: "Most recent observed event for the repository (UTC)."
+      - name: watch_rank
+        description: "Dense rank by watch_event_count descending."
+      - name: fork_rank
+        description: "Dense rank by fork_event_count descending."
+      - name: growth_signal_rank
+        description: "Dense rank by total_growth_signal_count descending."
+      - name: push_active_days
+        description: "Distinct days with at least one push event."
+      - name: push_active_hours
+        description: "Distinct hours with at least one push event."
+      - name: avg_push_events_per_active_hour
+        description: "Push events divided by push_active_hours (null when no pushes)."
+      - name: approved_review_events
+        description: "PR review events with state 'approved'."
+      - name: commented_review_events
+        description: "PR review events with state 'commented'."
+      - name: changes_requested_review_events
+        description: "PR review events with state 'changes_requested'."
+      - name: dismissed_review_events
+        description: "PR review events with state 'dismissed'."
+      - name: review_active_days
+        description: "Distinct days with at least one PR review event."

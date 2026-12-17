@@ -1,0 +1,10 @@
+# Local DuckDB profile. dbt picks this file up automatically when run from the repo root.
+# No credentials needed: the warehouse is a single file created on first run.
+my_first_project:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: dev.duckdb
+      schema: main
+      threads: 4
